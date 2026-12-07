@@ -1,0 +1,21 @@
+{% extends "core/base_public.html" %}
+
+{% block title %}Error del servidor{% endblock %}
+
+{% block content %}
+  <div class="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">
+    <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+      <i data-lucide="server-crash" class="size-7"></i>
+    </span>
+    <p class="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-rose-600 dark:text-rose-400">Error 500</p>
+    <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Algo no ha ido bien</h1>
+    <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+      Hemos registrado el problema. Vuelve a intentarlo en unos minutos.
+    </p>
+    <a href="{% url 'core:dashboard' %}"
+       class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30">
+      Volver al panel
+      <i data-lucide="arrow-right" class="size-4"></i>
+    </a>
+  </div>
+{% endblock %}
