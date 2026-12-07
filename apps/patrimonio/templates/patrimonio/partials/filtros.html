@@ -1,0 +1,43 @@
+{% load l10n %}
+<form method="get" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1.4fr_auto] xl:items-end">
+    <div>
+      <label for="filtro-tipo" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tipo</label>
+      <select id="filtro-tipo" name="tipo" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+        <option value="">Todos los tipos</option>
+        {% for tipo in tipos %}
+          <option value="{{ tipo.pk|unlocalize }}" {% if filtros.tipo == tipo.pk|stringformat:"s" %}selected{% endif %}>{{ tipo.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="filtro-bloque" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Bloque</label>
+      <select id="filtro-bloque" name="bloque" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+        <option value="">Efectivo e inversiones</option>
+        {% for valor, etiqueta in bloques %}
+          <option value="{{ valor }}" {% if filtros.bloque == valor %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="filtro-activo" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Estado</label>
+      <select id="filtro-activo" name="activo" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+        <option value="true" {% if filtros.activo == "true" %}selected{% endif %}>Activos</option>
+        <option value="false" {% if filtros.activo == "false" %}selected{% endif %}>Archivados</option>
+        <option value="" {% if filtros.activo == "" %}selected{% endif %}>Todos</option>
+      </select>
+    </div>
+    <div>
+      <label for="filtro-q" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Buscar</label>
+      <input id="filtro-q" type="search" name="q" value="{{ filtros.q }}" placeholder="Nombre o entidad" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="submit" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-500/20 xl:flex-none dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
+        <i data-lucide="filter" class="size-4" aria-hidden="true"></i> Filtrar
+      </button>
+      {% if hay_filtros %}
+        <a href="{{ request.path }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Limpiar</a>
+      {% endif %}
+    </div>
+  </div>
+</form>

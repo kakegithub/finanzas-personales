@@ -1,0 +1,189 @@
+{% extends "core/base.html" %}
+{% load l10n %}
+{% load ui %}
+{% load ingresos_extras %}
+
+{% block title %}Todos los ingresos{% endblock %}
+{% block page_title %}Ingresos{% endblock %}
+{% block page_subtitle %}Historial completo y filtros{% endblock %}
+
+{% block page_actions %}
+  <a href="{% url 'ingresos:crear' %}"
+     class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30">
+    <i data-lucide="plus" class="size-4"></i>
+    <span class="hidden sm:inline">Nuevo ingreso</span>
+    <span class="sm:hidden">Nuevo</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+  <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-white">Historial de ingresos</h2>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Consulta, filtra y edita todos tus movimientos.</p>
+    </div>
+    <a href="{% url 'ingresos:dashboard' %}"
+       class="inline-flex w-fit items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+      <i data-lucide="chart-line" class="size-3.5"></i>
+      Ver dashboard
+    </a>
+  </section>
+
+  <form method="get" class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.2fr_auto] lg:items-end">
+      <div>
+        <label for="filtro-anio" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Año</label>
+        <select id="filtro-anio" name="anio"
+                class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+          <option value="">Todos los años</option>
+          {% for anio in anios %}
+            <option value="{{ anio|unlocalize }}" {% if filtros.anio == anio %}selected{% endif %}>{{ anio|unlocalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="filtro-mes" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Mes</label>
+        <select id="filtro-mes" name="mes"
+                class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+          <option value="">Todos los meses</option>
+          {% for numero, nombre in meses.items %}
+            <option value="{{ numero|unlocalize }}" {% if filtros.mes == numero %}selected{% endif %}>{{ nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="filtro-categoria" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Categoría</label>
+        <select id="filtro-categoria" name="categoria"
+                class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+          <option value="">Todas las categorías</option>
+          {% for valor, etiqueta in categorias %}
+            <option value="{{ valor }}" {% if filtros.categoria == valor %}selected{% endif %}>{{ etiqueta }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="submit"
+                class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-500/20 lg:flex-none dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
+          <i data-lucide="filter" class="size-4"></i>
+          Filtrar
+        </button>
+        {% if hay_filtros %}
+          <a href="{% url 'ingresos:lista' %}"
+             class="inline-flex items-center justify-center rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+            Limpiar
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  <section class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Totales del filtro">
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total filtrado</p>
+      <p class="mt-1.5 text-xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-white">{{ desglose.total|eur }}</p>
+    </div>
+    <div class="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 shadow-sm dark:border-amber-500/20 dark:bg-amber-500/5">
+      <p class="text-xs font-medium text-amber-700 dark:text-amber-300">Reserva ({{ porcentaje_reserva|porcentaje }})</p>
+      <p class="mt-1.5 text-xl font-semibold tracking-tight text-amber-800 tabular-nums dark:text-amber-200">{{ desglose.reserva|eur }}</p>
+    </div>
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-sm dark:border-emerald-500/20 dark:bg-emerald-500/5">
+      <p class="text-xs font-medium text-emerald-700 dark:text-emerald-300">Disponible</p>
+      <p class="mt-1.5 text-xl font-semibold tracking-tight text-emerald-800 tabular-nums dark:text-emerald-200">{{ desglose.disponible|eur }}</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Movimientos</p>
+      <p class="mt-1.5 text-xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-white">{{ desglose.numero_ingresos }}</p>
+    </div>
+  </section>
+
+  <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+      <div>
+        <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Movimientos</h2>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          {{ desglose.numero_ingresos }} ingreso{{ desglose.numero_ingresos|pluralize }} encontrado{{ desglose.numero_ingresos|pluralize }}
+        </p>
+      </div>
+      {% if hay_filtros %}
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/20">
+          <i data-lucide="filter" class="size-3"></i> Filtros activos
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+        <caption class="sr-only">Listado de ingresos con fecha, concepto, categoría, importe, reserva y disponible</caption>
+        <thead class="bg-slate-50/80 dark:bg-slate-950/40">
+          <tr>
+            <th scope="col" class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fecha</th>
+            <th scope="col" class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Concepto</th>
+            <th scope="col" class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Categoría</th>
+            <th scope="col" class="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Importe</th>
+            <th scope="col" class="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Reserva ({{ porcentaje_reserva|porcentaje }})</th>
+            <th scope="col" class="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Disponible</th>
+            <th scope="col" class="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          {% for ingreso in ingresos %}
+            <tr class="group transition hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+              <td class="whitespace-nowrap px-5 py-4 text-sm tabular-nums text-slate-600 dark:text-slate-300">
+                <time datetime="{{ ingreso.fecha|date:'Y-m-d' }}">{{ ingreso.fecha|date:"d/m/Y" }}</time>
+              </td>
+              <td class="max-w-xs px-5 py-4">
+                <p class="truncate text-sm font-medium text-slate-900 dark:text-white">{{ ingreso.concepto }}</p>
+                {% if ingreso.notas %}
+                  <p class="mt-0.5 max-w-xs truncate text-xs text-slate-500 dark:text-slate-400">{{ ingreso.notas }}</p>
+                {% endif %}
+              </td>
+              <td class="whitespace-nowrap px-5 py-4">
+                {% include "ingresos/partials/categoria_badge.html" with categoria=ingreso.categoria etiqueta=ingreso.get_categoria_display %}
+              </td>
+              <td class="whitespace-nowrap px-5 py-4 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{{ ingreso.importe|eur }}</td>
+              <td class="whitespace-nowrap px-5 py-4 text-right text-sm font-medium tabular-nums text-amber-700 dark:text-amber-300">{{ ingreso.importe|reserva:porcentaje_reserva|eur }}</td>
+              <td class="whitespace-nowrap px-5 py-4 text-right text-sm font-medium tabular-nums text-emerald-700 dark:text-emerald-300">{{ ingreso.importe|disponible:porcentaje_reserva|eur }}</td>
+              <td class="whitespace-nowrap px-5 py-4 text-right">
+                <div class="flex items-center justify-end gap-1">
+                  <a href="{% url 'ingresos:editar' ingreso.pk %}"
+                     class="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                     aria-label="Editar {{ ingreso.concepto }}" title="Editar">
+                    <i data-lucide="pencil" class="size-4"></i>
+                  </a>
+                  <a href="{% url 'ingresos:eliminar' ingreso.pk %}"
+                     class="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+                     aria-label="Eliminar {{ ingreso.concepto }}" title="Eliminar">
+                    <i data-lucide="trash-2" class="size-4"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="px-5 py-14 text-center">
+                <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                  <i data-lucide="inbox" class="size-6"></i>
+                </span>
+                <p class="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">No hay ingresos con estos filtros</p>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Prueba a cambiar el periodo o registra un ingreso nuevo.</p>
+                <div class="mt-4 flex items-center justify-center gap-3">
+                  {% if hay_filtros %}
+                    <a href="{% url 'ingresos:lista' %}" class="text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">Limpiar filtros</a>
+                  {% endif %}
+                  <a href="{% url 'ingresos:crear' %}" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500">
+                    <i data-lucide="plus" class="size-4"></i> Nuevo ingreso
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "core/partials/pagination.html" %}
+  </section>
+{% endblock %}

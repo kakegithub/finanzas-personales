@@ -1,0 +1,42 @@
+{% extends "core/base.html" %}
+
+{% block title %}Actualizar saldos{% endblock %}
+{% block page_title %}Patrimonio{% endblock %}
+{% block page_subtitle %}Actualiza todas tus cuentas e inversiones en una sola pantalla{% endblock %}
+
+{% block content %}
+  <div class="mx-auto max-w-4xl">
+    <a href="{% url 'patrimonio:dashboard' %}" class="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-300"><i data-lucide="arrow-left" class="size-3.5" aria-hidden="true"></i> Volver al dashboard</a>
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="border-b border-slate-200 px-5 py-5 sm:px-6 dark:border-slate-800">
+        <h2 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Actualizar saldos</h2>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Solo se guardará historial para los valores que cambien. Usa el formato 1.234,56.</p>
+      </div>
+      <form method="post" novalidate class="space-y-4 px-5 py-6 sm:px-6">
+        {% csrf_token %}
+        {% for fila in filas %}
+          <div class="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-[minmax(0,1fr)_180px] sm:items-start dark:border-slate-800">
+            <div class="flex min-w-0 items-center gap-3">
+              <span class="grid size-9 shrink-0 place-items-center rounded-xl {% if fila.activo.es_inversion %}bg-sky-50 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300{% else %}bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300{% endif %}"><i data-lucide="{% if fila.activo.es_inversion %}chart-pie{% else %}landmark{% endif %}" class="size-4" aria-hidden="true"></i></span>
+              <div class="min-w-0"><p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ fila.activo.nombre }}</p><p class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{{ fila.activo.tipo.nombre }}{% if fila.activo.entidad_plataforma %} · {{ fila.activo.entidad_plataforma }}{% endif %}</p></div>
+            </div>
+            <div>
+              <label for="valor-{{ fila.activo.pk }}" class="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">Nuevo valor (EUR)</label>
+              <input id="valor-{{ fila.activo.pk }}" type="text" name="valor_{{ fila.activo.pk }}" value="{% if request.method == 'POST' %}{{ fila.valor }}{% else %}{{ fila.valor|floatformat:2 }}{% endif %}" inputmode="decimal" autocomplete="off" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-right text-sm tabular-nums text-slate-900 shadow-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" aria-describedby="valor-actual-{{ fila.activo.pk }}{% if fila.form.importe.errors %} valor-error-{{ fila.activo.pk }}{% endif %}" {% if fila.form.importe.errors %}aria-invalid="true"{% endif %}>
+              <p id="valor-actual-{{ fila.activo.pk }}" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Anterior: {{ fila.activo.importe_actual|floatformat:2 }} €</p>
+              {% for error in fila.form.importe.errors %}<p id="valor-error-{{ fila.activo.pk }}" class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+          </div>
+        {% empty %}
+          <div class="py-12 text-center"><p class="text-sm font-semibold text-slate-800 dark:text-slate-200">No tienes activos para actualizar</p><a href="{% url 'patrimonio:activo_crear' %}" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white"><i data-lucide="plus" class="size-4" aria-hidden="true"></i> Añadir cuenta/activo</a></div>
+        {% endfor %}
+        {% if filas %}
+          <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end dark:border-slate-800">
+            <a href="{% url 'patrimonio:dashboard' %}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">Cancelar</a>
+            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30"><i data-lucide="check" class="size-4" aria-hidden="true"></i> Guardar nuevos saldos</button>
+          </div>
+        {% endif %}
+      </form>
+    </section>
+  </div>
+{% endblock %}

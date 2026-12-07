@@ -1,0 +1,144 @@
+{% extends "core/base.html" %}
+{% load l10n %}
+{% load ui %}
+
+{% block title %}{% if es_edicion %}Editar ingreso{% else %}Nuevo ingreso{% endif %}{% endblock %}
+{% block page_title %}{% if es_edicion %}Editar ingreso{% else %}Nuevo ingreso{% endif %}{% endblock %}
+{% block page_subtitle %}{% if es_edicion %}Actualiza los datos del movimiento{% else %}Registra un nuevo movimiento{% endif %}{% endblock %}
+
+{% block page_actions %}
+  <a href="{% url 'ingresos:lista' %}"
+     class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+    <i data-lucide="arrow-left" class="size-3.5"></i>
+    <span class="hidden sm:inline">Volver al listado</span>
+    <span class="sm:hidden">Volver</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="mx-auto max-w-5xl">
+    <div class="mb-6">
+      <a href="{% url 'ingresos:lista' %}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-300">
+        <i data-lucide="arrow-left" class="size-3.5"></i> Ingresos
+      </a>
+      <h2 class="mt-2 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+        {% if es_edicion %}Editar «{{ object.concepto }}»{% else %}Registra un ingreso{% endif %}
+      </h2>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        {% if es_edicion %}Los cambios se aplican a este movimiento y a tus totales.{% else %}La reserva se calcula automáticamente al guardar.{% endif %}
+      </p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <section class="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <form method="post" novalidate data-form-ingreso data-porcentaje="{{ porcentaje_reserva|unlocalize }}" class="space-y-5 px-5 py-6 sm:px-6">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200" role="alert">
+              {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+          {% endif %}
+
+          {% if form.errors %}
+            <div class="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200" role="alert">
+              <i data-lucide="circle-alert" class="mt-0.5 size-4 shrink-0"></i>
+              <p>Revisa los campos marcados. Hay {{ form.errors|length }} campo{{ form.errors|length|pluralize }} con errores.</p>
+            </div>
+          {% endif %}
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            {% include "core/partials/field.html" with field=form.fecha %}
+            {% include "core/partials/field.html" with field=form.importe %}
+          </div>
+
+          {% include "core/partials/field.html" with field=form.concepto %}
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            {% include "core/partials/field.html" with field=form.categoria %}
+            <div class="flex items-end">
+              <div class="w-full rounded-xl border border-dashed border-slate-300 px-3.5 py-2.5 text-xs leading-relaxed text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                Elige la categoría que mejor describa el origen del ingreso.
+              </div>
+            </div>
+          </div>
+
+          {% include "core/partials/field.html" with field=form.notas %}
+
+          <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end dark:border-slate-800">
+            <a href="{% url 'ingresos:lista' %}"
+               class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+              Cancelar
+            </a>
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30">
+              <i data-lucide="check" class="size-4"></i>
+              {% if es_edicion %}Guardar cambios{% else %}Registrar ingreso{% endif %}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="space-y-6">
+        <section class="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-sm dark:border-amber-500/20 dark:bg-amber-500/5">
+          <div class="flex items-center gap-2.5">
+            <span class="grid size-9 place-items-center rounded-xl bg-white text-amber-700 shadow-sm ring-1 ring-amber-200 dark:bg-slate-900 dark:text-amber-300 dark:ring-amber-500/20">
+              <i data-lucide="piggy-bank" class="size-4"></i>
+            </span>
+            <div>
+              <h2 class="text-sm font-semibold text-amber-900 dark:text-amber-200">Reserva automática</h2>
+              <p class="text-[11px] font-medium text-amber-700/80 dark:text-amber-300/80">Se aparta el {{ porcentaje_reserva|porcentaje }}</p>
+            </div>
+          </div>
+
+          <dl class="mt-5 space-y-3 text-sm">
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-amber-800/80 dark:text-amber-100/70">Ingreso total</dt>
+              <dd data-preview-total class="font-semibold tabular-nums text-amber-950 dark:text-amber-100">—</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 border-t border-amber-200/70 pt-3 dark:border-amber-500/20">
+              <dt class="flex items-center gap-1.5 text-amber-800/80 dark:text-amber-100/70">
+                <i data-lucide="lock" class="size-3.5"></i> Reserva
+              </dt>
+              <dd data-preview-reserva class="font-semibold tabular-nums text-amber-800 dark:text-amber-300">—</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 border-t border-amber-200/70 pt-3 dark:border-amber-500/20">
+              <dt class="text-amber-800/80 dark:text-amber-100/70">Disponible</dt>
+              <dd data-preview-disponible class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">—</dd>
+            </div>
+          </dl>
+
+          <p class="mt-4 text-[11px] leading-relaxed text-amber-800/70 dark:text-amber-100/60">
+            Vista previa orientativa. El importe definitivo se calcula y redondea en el servidor con dos decimales.
+          </p>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="flex items-start gap-3">
+            <span class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">
+              <i data-lucide="lightbulb" class="size-4"></i>
+            </span>
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Un buen registro</h2>
+              <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                <li>Usa un concepto reconocible: «Nómina de diciembre».</li>
+                <li>Indica el importe bruto, antes de impuestos.</li>
+                <li>Añade notas si necesitas recordar el origen.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-900/50">
+          <div class="flex items-start gap-3">
+            <i data-lucide="sliders-horizontal" class="mt-0.5 size-4 shrink-0 text-slate-400"></i>
+            <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              ¿Quieres cambiar el porcentaje de reserva? Puedes hacerlo en
+              <a href="{% url 'core:ajustes' %}" class="font-semibold text-emerald-700 hover:text-emerald-600 dark:text-emerald-300 dark:hover:text-emerald-200">Ajustes</a>.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+{% endblock %}

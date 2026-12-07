@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+{% load ui %}
+
+{% block title %}Eliminar gasto fijo{% endblock %}
+{% block page_title %}Eliminar gasto fijo{% endblock %}
+{% block page_subtitle %}Esta acción no se puede deshacer{% endblock %}
+
+{% block content %}
+  <div class="mx-auto max-w-xl">
+    <div class="overflow-hidden rounded-2xl border border-rose-200 bg-white shadow-sm dark:border-rose-500/20 dark:bg-slate-900">
+      <div class="border-b border-rose-100 bg-rose-50/70 px-6 py-5 dark:border-rose-500/10 dark:bg-rose-500/5">
+        <div class="flex items-start gap-3">
+          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-rose-600 shadow-sm ring-1 ring-rose-200 dark:bg-slate-900 dark:text-rose-300 dark:ring-rose-500/20">
+            <i data-lucide="triangle-alert" class="size-5"></i>
+          </span>
+          <div>
+            <h2 class="text-base font-semibold text-rose-900 dark:text-rose-200">¿Eliminar «{{ object.nombre }}»?</h2>
+            <p class="mt-1 text-sm text-rose-700/80 dark:text-rose-200/70">
+              Se borrará la plantilla y los {{ numero_registros }} registro{{ numero_registros|pluralize }} mensual{{ numero_registros|pluralize:"es" }} asociado{{ numero_registros|pluralize }}.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-6">
+        <dl class="space-y-3 text-sm">
+          <div class="flex items-start justify-between gap-4">
+            <dt class="text-slate-500 dark:text-slate-400">Categoría</dt>
+            <dd class="text-right font-medium text-slate-900 dark:text-white">{{ object.categoria.nombre }}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4">
+            <dt class="text-slate-500 dark:text-slate-400">Importe estimado</dt>
+            <dd class="text-right font-medium tabular-nums text-slate-900 dark:text-white">
+              {% if object.importe_estimado %}{{ object.importe_estimado|eur }}{% else %}—{% endif %}
+            </dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 border-t border-slate-200 pt-3 dark:border-slate-800">
+            <dt class="text-slate-500 dark:text-slate-400">Meses registrados</dt>
+            <dd class="text-right text-base font-semibold tabular-nums text-slate-900 dark:text-white">{{ numero_registros }}</dd>
+          </div>
+        </dl>
+
+        <div class="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/5 dark:text-amber-200">
+          <i data-lucide="lightbulb" class="mt-0.5 size-4 shrink-0"></i>
+          <p>Si solo quieres dejar de generarlo cada mes, edita la plantilla y desactívala: conservarás todo el histórico.</p>
+        </div>
+
+        <form method="post" class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          {% csrf_token %}
+          <a href="{% url 'gastos:fijos' %}"
+             class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+            Cancelar
+          </a>
+          <button type="submit"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30">
+            <i data-lucide="trash-2" class="size-4"></i>
+            Eliminar gasto fijo
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

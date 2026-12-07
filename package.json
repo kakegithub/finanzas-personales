@@ -1,0 +1,18 @@
+{
+  "name": "finanzas-personales",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Activos frontend del proyecto Finanzas Personales",
+  "scripts": {
+    "css:build": "tailwindcss -i ./assets/css/input.css -o ./static/css/app.css --minify",
+    "css:watch": "tailwindcss -i ./assets/css/input.css -o ./static/css/app.css --watch",
+    "assets:vendor": "node scripts/copiar-vendor.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.1",
+    "@tailwindcss/cli": "4.3.5",
+    "chart.js": "4.6.2",
+    "lucide": "1.88.0",
+    "tailwindcss": "4.3.5"
+  }
+}

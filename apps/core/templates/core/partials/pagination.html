@@ -1,0 +1,35 @@
+{% if is_paginated %}
+  <nav class="flex flex-col gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800" aria-label="Paginación">
+    <p class="text-xs text-slate-500 dark:text-slate-400">
+      Mostrando <span class="font-medium text-slate-700 dark:text-slate-300">{{ page_obj.start_index }}–{{ page_obj.end_index }}</span>
+      de <span class="font-medium text-slate-700 dark:text-slate-300">{{ paginator.count }}</span>
+    </p>
+    <div class="flex items-center gap-2">
+      {% if page_obj.has_previous %}
+        <a href="{% querystring page=page_obj.previous_page_number %}"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="chevron-left" class="size-3.5"></i> Anterior
+        </a>
+      {% else %}
+        <span class="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-600">
+          <i data-lucide="chevron-left" class="size-3.5"></i> Anterior
+        </span>
+      {% endif %}
+
+      <span class="px-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
+        Página {{ page_obj.number }} de {{ paginator.num_pages }}
+      </span>
+
+      {% if page_obj.has_next %}
+        <a href="{% querystring page=page_obj.next_page_number %}"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+          Siguiente <i data-lucide="chevron-right" class="size-3.5"></i>
+        </a>
+      {% else %}
+        <span class="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-600">
+          Siguiente <i data-lucide="chevron-right" class="size-3.5"></i>
+        </span>
+      {% endif %}
+    </div>
+  </nav>
+{% endif %}

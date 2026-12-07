@@ -1,0 +1,78 @@
+{% extends "core/base.html" %}
+{% load ui %}
+
+{% block title %}Ajustar gasto fijo{% endblock %}
+{% block page_title %}Ajustar gasto fijo{% endblock %}
+{% block page_subtitle %}Importe real de {{ gasto_fijo.nombre }}{% endblock %}
+
+{% block page_actions %}
+  <a href="{% url 'gastos:dashboard' %}?anio={{ object.anio }}&mes={{ object.mes }}"
+     class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+    <i data-lucide="arrow-left" class="size-3.5"></i> Volver al dashboard
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="mx-auto max-w-2xl">
+    <div class="mb-6">
+      <a href="{% url 'gastos:dashboard' %}?anio={{ object.anio }}&mes={{ object.mes }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-300">
+        <i data-lucide="arrow-left" class="size-3.5"></i> Dashboard de gastos
+      </a>
+      <h2 class="mt-2 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+        {{ gasto_fijo.nombre }} · {{ object.mes|stringformat:"02d" }}/{{ object.anio }}
+      </h2>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        Ajusta el importe real del mes y marca si ya lo has revisado.
+      </p>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <form method="post" novalidate class="space-y-5 px-5 py-6 sm:px-6">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200" role="alert">
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+          </div>
+        {% endif %}
+
+        {% if form.errors %}
+          <div class="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200" role="alert">
+            <i data-lucide="circle-alert" class="mt-0.5 size-4 shrink-0"></i>
+            <p>Revisa los campos marcados. Hay {{ form.errors|length }} campo{{ form.errors|length|pluralize }} con errores.</p>
+          </div>
+        {% endif %}
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          {% include "core/partials/field.html" with field=form.importe %}
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-950/40">
+            <div class="flex items-start gap-3">
+              {{ form.confirmado }}
+              <div class="min-w-0">
+                <label for="{{ form.confirmado.id_for_label }}" class="block text-sm font-medium text-slate-900 dark:text-white">Confirmado</label>
+                <p class="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{{ form.confirmado.help_text }}</p>
+                {% for error in form.confirmado.errors %}
+                  <p class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">{{ error }}</p>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% include "core/partials/field.html" with field=form.notas %}
+
+        <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end dark:border-slate-800">
+          <a href="{% url 'gastos:dashboard' %}?anio={{ object.anio }}&mes={{ object.mes }}"
+             class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+            Cancelar
+          </a>
+          <button type="submit"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30">
+            <i data-lucide="check" class="size-4"></i>
+            Guardar importe
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

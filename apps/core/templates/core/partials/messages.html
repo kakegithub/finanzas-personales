@@ -1,0 +1,32 @@
+{% if messages %}
+  <div class="mb-6 space-y-3" aria-live="polite">
+    {% for message in messages %}
+      <div data-message
+           role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}"
+           class="flex items-start gap-3 rounded-2xl border p-4 shadow-sm transition duration-200
+           {% if message.tags == 'success' %}
+             border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200
+           {% elif message.tags == 'error' or message.tags == 'warning' %}
+             border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200
+           {% else %}
+             border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-200
+           {% endif %}">
+        <span class="mt-0.5 shrink-0">
+          {% if message.tags == 'success' %}
+            <i data-lucide="circle-check" class="size-5"></i>
+          {% elif message.tags == 'error' or message.tags == 'warning' %}
+            <i data-lucide="circle-alert" class="size-5"></i>
+          {% else %}
+            <i data-lucide="info" class="size-5"></i>
+          {% endif %}
+        </span>
+        <p class="min-w-0 flex-1 text-sm font-medium leading-relaxed">{{ message }}</p>
+        <button type="button" data-message-close
+                class="shrink-0 rounded-lg p-1 opacity-60 transition hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+                aria-label="Cerrar mensaje">
+          <i data-lucide="x" class="size-4"></i>
+        </button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

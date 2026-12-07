@@ -1,0 +1,144 @@
+{% extends "core/base.html" %}
+{% load l10n %}
+{% load static %}
+{% load ui %}
+
+{% block title %}{{ gasto_fijo.nombre }}{% endblock %}
+{% block page_title %}{{ gasto_fijo.nombre }}{% endblock %}
+{% block page_subtitle %}Evolución mensual del importe{% endblock %}
+
+{% block page_actions %}
+  <div class="flex items-center gap-2">
+    <a href="{% url 'gastos:fijo_editar' gasto_fijo.pk %}"
+       class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+      <i data-lucide="pencil" class="size-3.5"></i> Editar plantilla
+    </a>
+    <a href="{% url 'gastos:fijos' %}"
+       class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+      <i data-lucide="arrow-left" class="size-3.5"></i>
+      <span class="hidden sm:inline">Volver</span>
+    </a>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen de la plantilla">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Categoría</p>
+      <div class="mt-2">
+        {% include "gastos/partials/categoria_badge.html" with color=gasto_fijo.categoria.color etiqueta=gasto_fijo.categoria.nombre %}
+      </div>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Importe estimado</p>
+      <p class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
+        {% if gasto_fijo.importe_estimado %}{{ gasto_fijo.importe_estimado|eur }}{% else %}—{% endif %}
+      </p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Media mensual</p>
+      <p class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">{{ evolucion.media|eur }}</p>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ evolucion.numero_meses }} mes{{ evolucion.numero_meses|pluralize:"es" }} registrado{{ evolucion.numero_meses|pluralize }}</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Estado</p>
+      <div class="mt-2">
+        {% if gasto_fijo.activo %}
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/20">
+            <span class="size-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span> Activo
+          </span>
+        {% else %}
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500 ring-1 ring-inset ring-slate-600/10 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-700">
+            <span class="size-1.5 rounded-full bg-slate-400"></span> Inactivo
+          </span>
+        {% endif %}
+      </div>
+      <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Total histórico: <span class="font-semibold tabular-nums text-slate-700 dark:text-slate-300">{{ evolucion.total|eur }}</span></p>
+    </div>
+  </section>
+
+  {% if gasto_fijo.notas %}
+    <section class="mt-4 flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-300">
+      <i data-lucide="info" class="mt-0.5 size-4 shrink-0 text-slate-400"></i>
+      <p>{{ gasto_fijo.notas }}</p>
+    </section>
+  {% endif %}
+
+  <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Evolución del importe</h2>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Compara cada mes con la media mensual</p>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        <i data-lucide="chart-line" class="size-3.5"></i> Histórico
+      </span>
+    </div>
+    <div class="mt-6 h-72 sm:h-80">
+      <canvas id="grafico-gasto-fijo" role="img"
+              aria-label="Gráfico de líneas con la evolución del importe de {{ gasto_fijo.nombre }} y su media">
+        Tu navegador no permite mostrar el gráfico.
+      </canvas>
+    </div>
+  </section>
+
+  <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div class="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+      <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Registros mensuales</h2>
+      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Importe real guardado de cada mes</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+        <caption class="sr-only">Registros mensuales de {{ gasto_fijo.nombre }}</caption>
+        <thead class="bg-slate-50/80 dark:bg-slate-950/40">
+          <tr>
+            <th scope="col" class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Periodo</th>
+            <th scope="col" class="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Importe</th>
+            <th scope="col" class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estado</th>
+            <th scope="col" class="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          {% for registro in registros %}
+            <tr class="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+              <td class="whitespace-nowrap px-5 py-4 text-sm tabular-nums text-slate-700 dark:text-slate-300">
+                {{ registro.mes|stringformat:"02d" }}/{{ registro.anio }}
+                {% if registro.notas %}<p class="mt-0.5 max-w-xs truncate text-xs text-slate-500 dark:text-slate-400">{{ registro.notas }}</p>{% endif %}
+              </td>
+              <td class="whitespace-nowrap px-5 py-4 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{{ registro.importe|eur }}</td>
+              <td class="whitespace-nowrap px-5 py-4">
+                {% include "gastos/partials/estado_badge.html" with confirmado=registro.confirmado %}
+              </td>
+              <td class="whitespace-nowrap px-5 py-4 text-right">
+                <a href="{% url 'gastos:fijo_mensual_editar' registro.pk %}"
+                   class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+                  <i data-lucide="pencil" class="size-3.5"></i> Ajustar
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="px-5 py-12 text-center">
+                <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                  <i data-lucide="calendar-clock" class="size-6"></i>
+                </span>
+                <p class="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">Sin registros todavía</p>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Abre el dashboard del mes para generar la primera fila de esta plantilla.</p>
+                <a href="{% url 'gastos:dashboard' %}" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500">
+                  <i data-lucide="chart-column" class="size-4"></i> Ir al dashboard
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {{ datos_grafico|json_script:"datos-gasto-fijo" }}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+  <script src="{% static 'js/gastos-chart.js' %}"></script>
+{% endblock %}

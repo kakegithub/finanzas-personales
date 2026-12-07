@@ -1,0 +1,9 @@
+{% if tipo == "fijo" %}
+  <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/10 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/20">
+    <i data-lucide="repeat" class="size-3"></i> Fijo
+  </span>
+{% else %}
+  <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-600/10 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/20">
+    <i data-lucide="shopping-bag" class="size-3"></i> Opcional
+  </span>
+{% endif %}

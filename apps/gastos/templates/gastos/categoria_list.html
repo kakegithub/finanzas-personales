@@ -1,0 +1,87 @@
+{% extends "core/base.html" %}
+{% load ui %}
+
+{% block title %}Categorías de gasto{% endblock %}
+{% block page_title %}Categorías de gasto{% endblock %}
+{% block page_subtitle %}Organiza tus gastos a tu manera{% endblock %}
+
+{% block content %}
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+        <div>
+          <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Tus categorías</h2>
+          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Se usan tanto en gastos fijos como opcionales.</p>
+        </div>
+        <a href="{% url 'gastos:categoria_crear' %}"
+           class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-500">
+          <i data-lucide="plus" class="size-3.5"></i> Nueva
+        </a>
+      </div>
+
+      <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+        {% for categoria in categorias %}
+          <li class="flex items-center gap-3 px-5 py-4">
+            <span class="grid size-9 shrink-0 place-items-center rounded-xl text-white shadow-sm" style="background-color: {{ categoria.color_hex }}">
+              <i data-lucide="tag" class="size-4"></i>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium text-slate-900 dark:text-white">{{ categoria.nombre }}</p>
+              <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {{ categoria.num_fijos }} fijo{{ categoria.num_fijos|pluralize }} · {{ categoria.num_opcionales }} opcional{{ categoria.num_opcionales|pluralize:"es" }}
+              </p>
+            </div>
+            <div class="flex items-center gap-1">
+              <a href="{% url 'gastos:categoria_editar' categoria.pk %}"
+                 class="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                 aria-label="Editar {{ categoria.nombre }}" title="Editar">
+                <i data-lucide="pencil" class="size-4"></i>
+              </a>
+              <a href="{% url 'gastos:categoria_eliminar' categoria.pk %}"
+                 class="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+                 aria-label="Eliminar {{ categoria.nombre }}" title="Eliminar">
+                <i data-lucide="trash-2" class="size-4"></i>
+              </a>
+            </div>
+          </li>
+        {% empty %}
+          <li class="px-5 py-14 text-center">
+            <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+              <i data-lucide="tags" class="size-6"></i>
+            </span>
+            <p class="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">Todavía no hay categorías</p>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Crea la primera para clasificar tus gastos.</p>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Alta rápida</h2>
+      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Añade una categoría sin salir de esta página.</p>
+
+      <form method="post" action="{% url 'gastos:categoria_crear' %}" class="mt-4 space-y-4">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200" role="alert">
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+          </div>
+        {% endif %}
+
+        {% include "core/partials/field.html" with field=form.nombre %}
+        {% include "core/partials/field.html" with field=form.color %}
+
+        <button type="submit"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30">
+          <i data-lucide="plus" class="size-4"></i> Crear categoría
+        </button>
+      </form>
+
+      <p class="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+        <i data-lucide="info" class="mt-0.5 size-3.5 shrink-0"></i>
+        Solo puedes borrar una categoría cuando ningún gasto la esté usando. Si la necesitas, cambia esos gastos a otra primero.
+      </p>
+    </section>
+  </div>
+{% endblock %}
