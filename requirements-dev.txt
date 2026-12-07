@@ -1,6 +1,0 @@
--r requirements.txt
-
-# Testing y calidad de código
-pytest==9.2.0
-pytest-django==4.14.0
-ruff==0.17.6
